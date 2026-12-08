@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intent-router"
+version = "0.1.0"
+description = "A cheap classifier answers what it can and escalates the rest to an LLM: the measured cost/accuracy curve on CLINC150"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scikit-learn>=1.5", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest", "psutil"]
+
+[project.scripts]
+intent-router = "intent_router.cli:main"
+
+[tool.setuptools]
+packages = ["intent_router"]
