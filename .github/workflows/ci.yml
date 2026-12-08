@@ -1,0 +1,32 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q
+
+  eval:
+    # Downloads CLINC150 (pinned commit, hash checked) and re-runs the cheap tier end to end.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python -m intent_router fetch
+      - run: python -m intent_router eval --kinds char
+      - name: the cheap tier stays above its floor
+        run: |
+          python - <<'PY'
+          import json
+          r = {t["kind"]: t for t in json.load(open("results/cheap.json"))["tiers"]}["char"]
+          print(r["in_scope_acc"], r["oos_recall"], r["latency_ms"])
+          assert r["in_scope_acc"] >= 0.80 and r["oos_recall"] >= 0.85, r
+          PY

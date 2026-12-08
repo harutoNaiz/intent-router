@@ -1,0 +1,59 @@
+{
+  "fetched": "2026-12-08T04:09:57+00:00",
+  "source": "https://openrouter.ai/api/v1/models",
+  "rule": "small     open-weight, tool calling, 7-9B total parameters, paid (free tiers are rate-limited), cheapest\n  frontier  from anthropic/, openai/ or google/, tool calling, $1-10 per 1M prompt tokens (rules out mini tiers and\n            ultra-priced variants), not a preview, newest release",
+  "small": {
+    "id": "meta-llama/llama-3.1-8b-instruct",
+    "usd_per_m_in": 0.05,
+    "usd_per_m_out": 0.08,
+    "released": "2024-07-23"
+  },
+  "frontier": {
+    "id": "google/gemini-4-neon",
+    "usd_per_m_in": 3.0,
+    "usd_per_m_out": 15.0,
+    "released": "2026-11-18"
+  },
+  "runner_ups": {
+    "small": [
+      {
+        "id": "qwen/qwen3.5-9b",
+        "usd_per_m_in": 0.083,
+        "usd_per_m_out": 0.122,
+        "released": "2026-03-10"
+      },
+      {
+        "id": "ibm-granite/granite-4.2-8b",
+        "usd_per_m_in": 0.06,
+        "usd_per_m_out": 0.15,
+        "released": "2026-08-31"
+      },
+      {
+        "id": "prism-ml/ternary-bonsai-2-9b",
+        "usd_per_m_in": 0.08,
+        "usd_per_m_out": 0.13,
+        "released": "2026-10-16"
+      }
+    ],
+    "frontier": [
+      {
+        "id": "openai/gpt-6.2-astra-pro",
+        "usd_per_m_in": 8.0,
+        "usd_per_m_out": 40.0,
+        "released": "2026-11-17"
+      },
+      {
+        "id": "openai/gpt-6.2-astra",
+        "usd_per_m_in": 8.0,
+        "usd_per_m_out": 40.0,
+        "released": "2026-11-17"
+      },
+      {
+        "id": "openai/gpt-6.2-sol-pro",
+        "usd_per_m_in": 2.0,
+        "usd_per_m_out": 10.0,
+        "released": "2026-11-17"
+      }
+    ]
+  }
+}

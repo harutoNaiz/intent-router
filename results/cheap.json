@@ -1,0 +1,58 @@
+{
+  "router_kind": "char",
+  "oos_threshold": 0.81,
+  "top_k": 10,
+  "tiers": [
+    {
+      "kind": "word",
+      "temperature": 0.6615727221532756,
+      "oos_threshold": 0.92,
+      "ece_val_raw": 0.11338445164313295,
+      "ece_val_calibrated": 0.020896162671132347,
+      "train_s": 34.29912820001482,
+      "in_scope_acc": 0.7584444444444445,
+      "oos_recall": 0.929,
+      "oos_precision": 0.4768993839835729,
+      "accuracy": 0.7894545454545454,
+      "val_balanced": 0.8468333333333333,
+      "latency_ms": {
+        "p50": 0.6161500059533864,
+        "p95": 1.4548249891959129
+      }
+    },
+    {
+      "kind": "char",
+      "temperature": 0.6615727221532756,
+      "oos_threshold": 0.81,
+      "ece_val_raw": 0.09462482703707152,
+      "ece_val_calibrated": 0.020040399603502693,
+      "train_s": 53.7445123999787,
+      "in_scope_acc": 0.8362222222222222,
+      "oos_recall": 0.904,
+      "oos_precision": 0.5832258064516129,
+      "accuracy": 0.8485454545454545,
+      "val_balanced": 0.8879999999999999,
+      "latency_ms": {
+        "p50": 0.8007500000530854,
+        "p95": 1.6918000139412466
+      }
+    },
+    {
+      "kind": "word+char",
+      "temperature": 0.6977559037528968,
+      "oos_threshold": 0.81,
+      "ece_val_raw": 0.07367832232370498,
+      "ece_val_calibrated": 0.020086201960104345,
+      "train_s": 67.95389269999578,
+      "in_scope_acc": 0.8475555555555555,
+      "oos_recall": 0.897,
+      "oos_precision": 0.602013422818792,
+      "accuracy": 0.8565454545454545,
+      "val_balanced": 0.8755,
+      "latency_ms": {
+        "p50": 1.44749999162741,
+        "p95": 2.6983149989973754
+      }
+    }
+  ]
+}
