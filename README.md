@@ -5,7 +5,7 @@ trade-off on a public dataset (CLINC150): how much accuracy each extra cent buys
 
 ```mermaid
 flowchart LR
-    R[Request] --> C[Cheap tier: TF-IDF + logistic regression<br/>~1.7 ms, $0, calibrated]
+    R[Request] --> C[Cheap tier: TF-IDF + logistic regression<br/>1.7 ms p95, $0, calibrated]
     C --> D{confidence >= t?}
     D -->|yes| A[Answer: intent or out-of-scope]
     D -->|no| L[LLM sees only the top 10 intents + oos]
