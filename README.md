@@ -51,6 +51,7 @@ python -m intent_router fetch              # CLINC150 from a pinned commit, sha2
 python -m intent_router eval --kinds char  # the cheap tier the cascade uses: accuracy, latency, threshold sweep
 ```
 
+CI runs this block literally from a fresh clone on every README change ([quickstart](.github/workflows/quickstart.yml)): 62 s on a GitHub runner, pip install included.
 The full eval (all three feature sets), the tests and the LLM tier are under [Run it](#run-it).
 
 ## How it works
