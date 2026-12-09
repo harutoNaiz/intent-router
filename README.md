@@ -1,5 +1,7 @@
 # intent-router
 
+[![ci](https://github.com/harutoNaiz/intent-router/actions/workflows/ci.yml/badge.svg)](https://github.com/harutoNaiz/intent-router/actions/workflows/ci.yml) [![quickstart](https://github.com/harutoNaiz/intent-router/actions/workflows/quickstart.yml/badge.svg)](https://github.com/harutoNaiz/intent-router/actions/workflows/quickstart.yml)
+
 A cheap classifier answers the requests it's sure about, and only the rest go to an LLM. This repo measures that
 trade-off on a public dataset (CLINC150): how much accuracy each extra cent buys, and where to set the threshold.
 
