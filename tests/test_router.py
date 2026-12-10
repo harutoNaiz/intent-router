@@ -102,6 +102,16 @@ def test_sweep_bounds_and_measured():
     assert m[0.5]["usd_per_1k"] == pytest.approx(0.75) and m[0.5]["p95_ms"] > 400
 
 
+
+def test_a_request_the_cascade_keeps_gets_the_cheap_tiers_own_answer():
+    """Not escalated means the cheap tier answers, OOS threshold included: at t=0 the cascade is 'cheap only'."""
+    rows = cascade.sweep(preds(), price=(1.0, 1.0), cheap_oos_threshold=0.35)
+    cheap = next(r for r in rows if r["policy"] == "cheap only")
+    by_t = {r["threshold"]: r for r in rows if r["policy"] == "cascade"}
+    assert by_t[0.0]["accuracy"] == cheap["accuracy"] == 0.5    # "a" right, conf 0.3 -> oos right
+    assert by_t[0.0]["oos_recall"] == cheap["oos_recall"] == 1.0
+    assert by_t[0.3]["accuracy_upper"] >= by_t[0.0]["accuracy"]
+
 def test_pareto_drops_dominated_points():
     rows = [{"usd_per_1k": 0.0, "accuracy": 0.8}, {"usd_per_1k": 1.0, "accuracy": 0.7},
             {"usd_per_1k": 2.0, "accuracy": 0.9}]

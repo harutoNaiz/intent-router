@@ -42,14 +42,20 @@ def sweep(preds: list, price: tuple | None = None, llm: dict | None = None, chea
     reachable = np.array([p["truth"] == OOS or p["truth"] in p["top"] for p in preds])
     est_cost = np.array([(estimate_tokens(p["text"], p["top"]) * price[0] + OUT_TOKENS * price[1]) / 1e6
                          if price else np.nan for p in preds])
+    # What the cheap tier answers on its own, "oos" below its threshold included. A request the cascade doesn't
+    # escalate gets exactly this answer; using bare top-1 there would throw away the cheap tier's OOS detection
+    # whenever t is below the OOS threshold (at t=0 the cascade scored below "cheap only"). Escalated requests are
+    # the LLM's to answer, so they start from top-1 as before and are overwritten below.
+    cheap = np.where(conf < cheap_oos_threshold, OOS, top1).astype(object)
     rows = [{"policy": "cheap only", "threshold": cheap_oos_threshold, "escalated": 0.0,
-             **scores(np.where(conf < cheap_oos_threshold, OOS, top1), truth), "usd_per_1k": 0.0,
+             **scores(cheap, truth), "usd_per_1k": 0.0,
              "cost_kind": "measured", "p95_ms": float(np.percentile(cheap_ms, 95)), "llm": "none"}]
     for t in THRESHOLDS:
         esc = conf < t
+        kept = np.where(esc, top1, cheap)
         base = {"policy": "cascade", "threshold": t, "escalated": float(esc.mean())}
         if llm is not None and all(int(i) in llm for i in np.flatnonzero(esc)):
-            pred = top1.copy()
+            pred = kept.copy()
             ms = cheap_ms.copy()
             cost = 0.0
             for i in np.flatnonzero(esc):
@@ -60,7 +66,7 @@ def sweep(preds: list, price: tuple | None = None, llm: dict | None = None, chea
             rows.append({**base, **scores(pred, truth), "usd_per_1k": cost / len(preds) * 1000,
                          "cost_kind": "measured", "p95_ms": float(np.percentile(ms, 95)), "llm": "measured"})
         else:
-            lo, hi = top1.copy(), top1.copy()
+            lo, hi = kept.copy(), kept.copy()
             lo[esc] = "<escalated>"
             hi[esc & reachable] = truth[esc & reachable]
             s_lo, s_hi = scores(lo, truth), scores(hi, truth)
@@ -78,7 +84,7 @@ def pareto(rows: list, key: str = "accuracy") -> list:
 
 
 def write_csv(rows: list, path: Path):
-    keys = sorted({k for r in rows for k in r}, key=lambda k: list(rows[0]).index(k) if k in rows[0] else 99)
+    keys = list(dict.fromkeys(k for r in rows for k in r))  # first appearance: stable between runs
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, keys)
         w.writeheader()
