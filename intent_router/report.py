@@ -27,6 +27,9 @@ def build(results: Path = RESULTS) -> str:
     sel_path = results / "model_selection.json"
     sel = json.loads(sel_path.read_text(encoding="utf-8")) if sel_path.exists() else None
     models = [(k, sel[k]) for k in ("small", "frontier")] if sel else []
+    local_path = results / "local_model.json"  # a model run on a CPU runner through Ollama: no key, no API spend
+    if local_path.exists():
+        models.append(("local", json.loads(local_path.read_text(encoding="utf-8"))))
 
     out = ["# Results", "",
            "CLINC150 \"full\" test split: 4,500 in-scope requests over 150 intents plus 1,000 out-of-scope (oos). "
@@ -56,7 +59,7 @@ def build(results: Path = RESULTS) -> str:
         out += [f"## Cascade with the {role} model: `{m['id']}`", "",
                 f"${m['usd_per_m_in']} in / ${m['usd_per_m_out']} out per 1M tokens. The LLM sees the cheap tier's "
                 f"top {cheap['top_k']} intents plus \"oos\". "
-                + ("LLM results measured." if measured else
+                + ("LLM results measured." + (f" {m['note']}" if m.get("note") else "") if measured else
                    "**Not run yet** (no API key on this machine): accuracy is a range from the LLM getting every "
                    "escalated request wrong to it getting every reachable one right; cost is estimated from prompt "
                    "size and listed price."), "",

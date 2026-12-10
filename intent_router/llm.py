@@ -1,4 +1,4 @@
-"""The expensive tier: an LLM behind any OpenAI-compatible endpoint (OpenRouter by default).
+"""The expensive tier: an LLM behind any OpenAI-compatible endpoint (OpenRouter by default, or a local Ollama).
 
 The LLM is not shown all 150 intents. It gets the cheap tier's top-K candidates plus "oos", so the prompt stays
 small (cost) and the answer space is closed (an answer outside it is counted as invalid, never accepted).
@@ -50,11 +50,13 @@ class Reply:
 
 class OpenAICompatible:
     def __init__(self, model: str, base_url: str, api_key_env: str, timeout: float = 60):
-        key = os.environ.get(api_key_env)
-        if not key:
-            raise SystemExit(f"set {api_key_env} in your environment first")
         self.model, self.url, self.timeout = model, base_url.rstrip("/") + "/chat/completions", timeout
-        self._headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+        self._headers = {"Content-Type": "application/json"}
+        if api_key_env != "none":  # "none": a local server (Ollama) that needs no key
+            key = os.environ.get(api_key_env)
+            if not key:
+                raise SystemExit(f"set {api_key_env} in your environment first")
+            self._headers["Authorization"] = f"Bearer {key}"
 
     def chat(self, msgs: list) -> Reply:
         body = json.dumps({"model": self.model, "messages": msgs, "temperature": 0, "max_tokens": 40}).encode()

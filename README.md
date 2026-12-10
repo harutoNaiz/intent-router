@@ -73,7 +73,7 @@ Why each choice was made, and the questions it raises: [DECISIONS.md](DECISIONS.
 
 ```bash
 pip install -e ".[dev]"
-python -m pytest -q                        # 17 tests, no download needed
+python -m pytest -q                        # 20 tests, no download needed
 python -m intent_router fetch              # CLINC150 from a pinned commit, sha256 checked
 python -m intent_router eval               # cheap tiers, sweep, results/RESULTS.md + pareto.png (~3 min on a laptop)
 
@@ -81,7 +81,13 @@ python -m intent_router eval               # cheap tiers, sweep, results/RESULTS
 export OPENROUTER_API_KEY=...
 python scripts/pick_models.py              # prints the chosen ids and prices
 python -m intent_router llm --model meta-llama/llama-3.1-8b-instruct --usd-in 0.05 --usd-out 0.08
+
+# or a local model, no key: Ollama's OpenAI-compatible endpoint
+python -m intent_router llm --model qwen3:4b-instruct --base-url http://localhost:11434/v1 --api-key-env none
 ```
+
+`--shard K/N` splits the requests across parallel jobs; `.github/workflows/llm-local.yml` runs a local model that
+way on GitHub Actions CPU runners.
 
 `llm` only calls the model for requests below `--up-to` (0.95), which covers every threshold in the sweep (about
 2,000 calls), and caches each answer, so an interrupted run resumes. It needs `eval` to have run first (it reads the
@@ -90,7 +96,8 @@ into `results/RESULTS.md`.
 
 ## Roadmap
 
-1. LLM rows for both models (needs a key).
+1. LLM rows for both OpenRouter models (needs a key); a local `qwen3:4b-instruct` run on Actions is in progress
+   (predictions written first, in [DECISIONS.md](DECISIONS.md)).
 2. Embedding tier (sentence embeddings + LR) behind `--embeddings`; refuses to start below 3 GB free RAM.
 3. Banking77 as a second table.
 

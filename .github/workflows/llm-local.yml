@@ -1,0 +1,78 @@
+# The LLM tier with a local model: no API key, no spend. Ollama on CPU runners, the escalated requests split
+# across parallel jobs (--shard). Download the artifacts, concatenate the shards into results/llm_<model>.jsonl,
+# check the predictions hash matches your own `eval`, then `python -m intent_router report`.
+name: llm-local
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Ollama model tag
+        default: qwen3:4b-instruct
+      shards:
+        description: JSON list of K/N shards (one job each)
+        default: '["1/4", "2/4", "3/4", "4/4"]'
+
+permissions:
+  contents: read
+
+env:
+  OLLAMA_VERSION: v0.40.21
+  # sha256 of ollama-linux-amd64.tar.zst, from the release's sha256sum.txt
+  OLLAMA_SHA256: cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Rebuild the cheap tier's predictions (the requests to escalate)
+        run: |
+          python -m intent_router fetch
+          python -m intent_router eval
+          sha256sum results/test_predictions.jsonl | tee predictions.sha256
+      - name: Install Ollama (pinned release, checksum verified)
+        run: |
+          curl -fsSL -o ollama.tar.zst \
+            "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+          echo "${OLLAMA_SHA256}  ollama.tar.zst" | sha256sum -c -
+          sudo tar --zstd -xf ollama.tar.zst -C /usr
+          rm ollama.tar.zst
+      - name: Start Ollama and pull the model
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          OLLAMA_NUM_PARALLEL=1 OLLAMA_KEEP_ALIVE=-1 nohup ollama serve > ollama.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf localhost:11434/api/version && break; sleep 1; done
+          ollama pull "$MODEL"
+          curl -s localhost:11434/api/tags | python -c "import json,sys; print([(m['name'], m['digest']) for m in json.load(sys.stdin)['models']])" | tee model.digest
+          echo "$(nproc) vCPU, $(lscpu | sed -n 's/^Model name: *//p')" | tee host.txt
+      - name: Run the LLM tier on this shard
+        env:
+          MODEL: ${{ inputs.model }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python -m intent_router llm --model "$MODEL" --base-url http://localhost:11434/v1 --api-key-env none --shard "$SHARD"
+      - name: Name the artifact
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: echo "ART=llm-shard-${SHARD%%/*}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.ART }}
+          path: |
+            results/llm_*.jsonl
+            predictions.sha256
+            model.digest
+            host.txt
+            ollama.log

@@ -73,3 +73,16 @@ for 98% of the requests it's unsure about, the answer is in its top 10, so the L
 **Be ready to walk through, line by line:** `CheapClassifier.fit_temperature`, `evaluate.tune_oos_threshold`,
 `llm.parse`, `cascade.sweep` (bounds and the nested escalation sets), and the numpy dtype bug the tests caught
 (`cascade.sweep`'s `dtype=object`).
+
+## Predictions for the local LLM run (written 2026-12-10, before it)
+
+No API key on this machine, so the first measured LLM rows come from `qwen3:4b-instruct` through Ollama on GitHub
+Actions (`.github/workflows/llm-local.yml`, $0). It answers every request the cheap tier is less than 0.95 sure about
+(2,036 of 5,500), so every threshold up to 0.95 gets a measured row. What I expect, so the run can prove me wrong:
+
+1. **The cascade helps.** At some threshold ≤ 0.95, overall accuracy beats the cheap tier alone (84.9%) by at least
+   2 points. The right intent is in the top 10 for 98.2% of unsure requests, and choosing among 11 is easier than 150.
+2. **The small model under-says "oos".** At t = 0.8, OOS recall is below the cheap tier's 90.4%: small models
+   tend to pick the nearest intent rather than refuse. If so, the fix is to keep the cheap tier's oos verdict for
+   requests below its own threshold, not to escalate them.
+3. **It stays in the answer space.** Under 2% of replies are invalid (not one of the options).
