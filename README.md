@@ -16,8 +16,9 @@ flowchart LR
     V -->|no| X[Counted wrong, never passed through]
 ```
 
-**Status:** the cheap tier is measured. The LLM tier is built and tested but has **not been run yet** (no API key on
-this machine), so the cascade's accuracy is shown as a ceiling and its cost as an estimate. Both are labelled as such.
+**Status:** the cheap tier is measured. The LLM tier has been run once, with a free local model (`qwen3:4b-instruct`
+through Ollama on GitHub Actions), and **it never beat the cheap tier alone** (below). The two OpenRouter models are
+not run yet (no API key on this machine), so their rows are still a ceiling and a cost estimate, labelled as such.
 
 ## Results (CLINC150 test: 4,500 in-scope requests over 150 intents + 1,000 out-of-scope)
 
@@ -40,6 +41,19 @@ in-scope accuracy is below the 92% the same model gets when it never says "oos".
 At `t = 0.9`, 31.5% of requests are escalated. The ceiling is 97.0% accuracy. The estimated cost is $0.0019 per 1K requests with
 `llama-3.1-8b-instruct` and $0.14 with `gemini-4-neon`: the same ceiling, 70x the price. Whether the small model gets
 near the ceiling is exactly what the LLM run will show.
+
+**Measured with a local 4B model** (`qwen3:4b-instruct`, 2,036 escalated requests, $0): the cascade's best point is
+84.6% at `t = 0.8`, below the cheap tier's 84.9%, so for this model the right threshold is "never escalate".
+- On in-scope requests it was escalated, it picks the right intent a little more often than the cheap tier's top-1
+  (801 vs 776 of 1,099).
+- On out-of-scope requests it loses badly: it says "oos" for 444 of 937, where the cheap tier's own threshold
+  catches 851. OOS recall falls from 90.4% to 46.6% at `t = 0.8`.
+- Keeping the cheap tier's "oos" verdict and escalating only the requests above its threshold doesn't help either
+  (84.0-84.9%, worked out afterwards from the same answers, not pre-registered).
+- It stays inside the answer space: 2 invalid replies in 2,036. Median 1.3 s per call on a 4-vCPU runner.
+
+So a cascade needs an LLM that is better than the cheap tier at refusing, not only at choosing. The predictions were
+written before the run ([DECISIONS.md](DECISIONS.md)); one of three missed.
 
 One measured fact already shapes the design: for 98.2% of the requests the cheap tier is unsure about, the right
 answer is among its top 10 candidates. So the LLM never needs the full list of 150 intents, and the prompt stays small.
@@ -96,8 +110,7 @@ into `results/RESULTS.md`.
 
 ## Roadmap
 
-1. LLM rows for both OpenRouter models (needs a key); a local `qwen3:4b-instruct` run on Actions is in progress
-   (predictions written first, in [DECISIONS.md](DECISIONS.md)).
+1. LLM rows for both OpenRouter models (needs a key). The local `qwen3:4b-instruct` run is done (above).
 2. Embedding tier (sentence embeddings + LR) behind `--embeddings`; refuses to start below 3 GB free RAM.
 3. Banking77 as a second table.
 

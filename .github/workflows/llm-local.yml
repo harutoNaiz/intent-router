@@ -1,6 +1,6 @@
 # The LLM tier with a local model: no API key, no spend. Ollama on CPU runners, the escalated requests split
 # across parallel jobs (--shard). Download the artifacts, concatenate the shards into results/llm_<model>.jsonl,
-# check the predictions hash matches your own `eval`, then `python -m intent_router report`.
+# check `python scripts/predictions_hash.py` gives the artifact's predictions.sha256, then `python -m intent_router report`.
 name: llm-local
 
 on:
@@ -39,7 +39,8 @@ jobs:
         run: |
           python -m intent_router fetch
           python -m intent_router eval
-          sha256sum results/test_predictions.jsonl | tee predictions.sha256
+          # cheap_ms is this machine's latency, so hash only the fields that must match a local `eval`
+          python scripts/predictions_hash.py | tee predictions.sha256
       - name: Install Ollama (pinned release, checksum verified)
         run: |
           curl -fsSL -o ollama.tar.zst \

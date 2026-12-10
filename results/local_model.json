@@ -1,0 +1,6 @@
+{
+  "id": "qwen3:4b-instruct",
+  "usd_per_m_in": 0.0,
+  "usd_per_m_out": 0.0,
+  "note": "Run through Ollama on a GitHub Actions CPU runner (4 parallel jobs; vCPU count per job in the run log), so $0 in API spend; latency is that runner's and would be far lower on a GPU."
+}

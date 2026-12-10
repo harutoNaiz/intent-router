@@ -86,3 +86,16 @@ Actions (`.github/workflows/llm-local.yml`, $0). It answers every request the ch
    tend to pick the nearest intent rather than refuse. If so, the fix is to keep the cheap tier's oos verdict for
    requests below its own threshold, not to escalate them.
 3. **It stays in the answer space.** Under 2% of replies are invalid (not one of the options).
+
+**Result** (run [48460337342](https://github.com/harutoNaiz/intent-router/actions/runs/48460337342), model digest
+`0edcdef3…`, 4 shards on 4-vCPU runners; the escalated requests matched this machine's `eval` exactly, 2,036 of 2,036):
+
+| # | prediction | result |
+|---|---|---|
+| 1 | cascade beats cheap-only by ≥ 2 points at some t ≤ 0.95 | **missed.** Best is 84.6% at t = 0.8, below 84.9%. No threshold helps |
+| 2 | OOS recall at t = 0.8 below 90.4% | **held, by far more than expected:** 46.6%. The LLM says "oos" for 444 of 937 escalated oos requests; the cheap threshold catches 851 |
+| 3 | under 2% invalid replies | **held:** 2 of 2,036 (0.1%) |
+
+The suggested fix in prediction 2 (keep the cheap tier's oos verdict, escalate only above its 0.81 threshold) was
+checked afterwards on the same answers and doesn't help: 84.9% / 84.7% / 84.0% at t = 0.85 / 0.9 / 0.95. Above that
+threshold the cheap tier's top-1 is already about as good as the 4B model. Decision: with this model, don't escalate.

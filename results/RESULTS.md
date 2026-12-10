@@ -52,6 +52,26 @@ $3.0 in / $15.0 out per 1M tokens. The LLM sees the cheap tier's top 10 intents 
 | 0.99 | 49.7% | 49.5% – 98.7% | 0.4% – 97.7% | $0.23 (est.) | – |
 | always | 100.0% | 0.0% – 99.4% | 0.0% – 100.0% | $0.46 (est.) | – |
 
+## Cascade with the local model: `qwen3:4b-instruct`
+
+$0.0 in / $0.0 out per 1M tokens. The LLM sees the cheap tier's top 10 intents plus "oos". LLM results measured. Run through Ollama on a GitHub Actions CPU runner (4 parallel jobs; vCPU count per job in the run log), so $0 in API spend; latency is that runner's and would be far lower on a GPU.
+
+| Escalate below | Escalated | Accuracy | OOS recall | USD per 1K | p95 latency |
+|---|---|---|---|---|---|
+| 0.00 | 0.0% | 84.9% | 90.4% | $0 | 1 ms |
+| 0.10 | 0.9% | 84.6% | 88.8% | $0 | 2 ms |
+| 0.20 | 4.7% | 83.2% | 80.3% | $0 | 2 ms |
+| 0.30 | 8.4% | 81.9% | 71.3% | $0 | 1750 ms |
+| 0.40 | 12.1% | 81.3% | 63.7% | $0 | 1866 ms |
+| 0.50 | 16.1% | 81.3% | 56.7% | $0 | 1946 ms |
+| 0.60 | 19.4% | 81.8% | 52.1% | $0 | 2090 ms |
+| 0.70 | 22.9% | 82.9% | 49.0% | $0 | 2508 ms |
+| 0.80 | 26.7% | 84.6% | 46.6% | $0 | 2643 ms |
+| 0.90 | 31.5% | 84.5% | 46.0% | $0 | 2715 ms |
+| 0.95 | 37.0% | 83.9% | 45.7% | $0 | 2791 ms |
+| 0.99 | 49.7% | 49.5% – 98.7% | 0.4% – 97.7% | $0 (est.) | – |
+| always | 100.0% | 0.0% – 99.4% | 0.0% – 100.0% | $0 (est.) | – |
+
 ![accuracy against cost per 1K requests](pareto.png)
 
 Dashed lines are ceilings, not results: what the cascade would score if the LLM were right on every escalated request whose answer is among its options. Measured runs replace them.
